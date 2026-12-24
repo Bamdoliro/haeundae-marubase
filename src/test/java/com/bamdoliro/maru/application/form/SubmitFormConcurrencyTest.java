@@ -87,7 +87,7 @@ class SubmitFormConcurrencyTest {
         assertThat(failures).isEmpty();
         assertThat(formRepository.findAll())
                 .extracting(Form::getExaminationNumber)
-                .containsExactlyInAnyOrder(121001L, 121002L);
+                .containsExactlyInAnyOrder(111001L, 111002L);
     }
 
     @Test

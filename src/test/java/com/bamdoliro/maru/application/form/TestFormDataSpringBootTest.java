@@ -87,9 +87,9 @@ class TestFormDataSpringBootTest {
             assertTrue(form.getPayment());
             assertNotNull(form.getExaminationNumber());
         });
-        // 실제 제출과 같은 전형별 구간: 일반 121001~, 사회통합 223001~
-        assertEquals(List.of(121001L, 121002L, 121003L, 121004L, 121005L), examinationNumbersOf(forms, FormType.REGULAR));
-        assertEquals(List.of(223001L, 223002L, 223003L), examinationNumbersOf(forms, FormType.MULTICULTURAL));
+        // 실제 제출과 같은 전형별 구간: 일반 111001~, 사회통합 213001~
+        assertEquals(List.of(111001L, 111002L, 111003L, 111004L, 111005L), examinationNumbersOf(forms, FormType.REGULAR));
+        assertEquals(List.of(213001L, 213002L, 213003L), examinationNumbersOf(forms, FormType.MULTICULTURAL));
         assertEquals(8, userRepository.findAll().stream().filter(User::isTestData).count());
         verifyNoInteractions(sendMessageService);
     }
@@ -99,14 +99,14 @@ class TestFormDataSpringBootTest {
         User realUser = userRepository.save(UserFixture.createUser());
         Form realForm = FormFixture.createForm(FormType.REGULAR);
         ReflectionTestUtils.setField(realForm, "user", realUser);
-        realForm.assignExaminationNumber(121007L);
+        realForm.assignExaminationNumber(111007L);
         formRepository.save(realForm);
 
         generateTestFormUseCase.execute(new GenerateTestFormRequest(List.of(
                 new TestFormCountRequest(FormType.REGULAR, 2)
         )));
 
-        assertEquals(List.of(121008L, 121009L), examinationNumbersOf(formRepository.findAllByUser_IsTestDataTrue(), FormType.REGULAR));
+        assertEquals(List.of(111008L, 111009L), examinationNumbersOf(formRepository.findAllByUser_IsTestDataTrue(), FormType.REGULAR));
     }
 
     @Test
