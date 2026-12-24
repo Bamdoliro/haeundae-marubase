@@ -9,7 +9,6 @@ import com.bamdoliro.maru.infrastructure.persistence.form.FormRepository;
 import com.bamdoliro.maru.infrastructure.persistence.schedule.AdmissionScheduleRepository;
 import com.bamdoliro.maru.infrastructure.persistence.user.UserRepository;
 import com.bamdoliro.maru.shared.config.DatabaseClearExtension;
-import com.bamdoliro.maru.shared.constants.FixedNumber;
 import com.bamdoliro.maru.shared.fixture.FormFixture;
 import com.bamdoliro.maru.shared.fixture.ScheduleFixture;
 import com.bamdoliro.maru.shared.fixture.UserFixture;
@@ -75,7 +74,7 @@ class ExportFirstRoundResultUseCaseTest {
         admissionScheduleRepository.save(ScheduleFixture.createSchedule(2031, true));
         random = new Random(FIXTURE_SEED);
         List<User> userList = userRepository.saveAll(
-                UserFixture.generateUserList(FixedNumber.TOTAL * 2, random)
+                UserFixture.generateUserList(UserFixture.APPLICANT_COUNT, random)
         );
         List<Form> formList = FormFixture.generateBusanFormList(userList, random);
         formList.forEach(form -> {
