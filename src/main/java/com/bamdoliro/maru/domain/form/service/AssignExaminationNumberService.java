@@ -13,7 +13,7 @@ public class AssignExaminationNumberService {
 
     /**
      * 전형별 수험번호 구간 크기. 시작값과 시작값 + RANGE_SIZE는 구간에 포함하지 않는다.
-     * (예: 일반전형 121000 -> 121001 ~ 121999)
+     * (예: 일반전형 111000 -> 111001 ~ 111999)
      */
     private static final long RANGE_SIZE = 1000L;
 
@@ -44,11 +44,11 @@ public class AssignExaminationNumberService {
 
     private Long getStartNumber(FormType type) {
         return switch (type.getSubCategory()) {
-            case REGULAR -> 121000L;
-            case EQUAL_OPPORTUNITY -> 222000L;
-            case SOCIETY_DIVERSITY -> 223000L;
-            case SPECIAL_ADMISSION -> 324000L;
-            case NATIONAL_VETERANS_EDUCATION -> 425000L;
+            case REGULAR -> 111000L;
+            case EQUAL_OPPORTUNITY -> 212000L;
+            case SOCIETY_DIVERSITY -> 213000L;
+            case SPECIAL_ADMISSION -> 314000L;
+            case NATIONAL_VETERANS_EDUCATION -> 415000L;
             default -> 0L;
         };
     }

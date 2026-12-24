@@ -39,7 +39,7 @@ class SelectSecondPassSocialIntegrationTest {
 
     @Test
     void 기회균등이_미달이면_사회다양성이_더_선발된다() {
-        // 사회통합 정원 17 (배수 없음) -> 기본 9 / 8
+        // 사회통합 정원 36 (배수 없음) -> 기본 18 / 18
         List<Form> equalOpportunity = createForms(FormType.NATIONAL_BASIC_LIVING, 5);
         List<Form> societyDiversity = createForms(FormType.MULTICULTURAL, 40);
         givenSpecialForms(equalOpportunity, societyDiversity);
@@ -47,7 +47,7 @@ class SelectSecondPassSocialIntegrationTest {
         selectSecondPassUseCase.execute();
 
         assertEquals(5, countPassed(equalOpportunity));
-        assertEquals(12, countPassed(societyDiversity));
+        assertEquals(31, countPassed(societyDiversity));
     }
 
     @Test
@@ -58,21 +58,20 @@ class SelectSecondPassSocialIntegrationTest {
 
         selectSecondPassUseCase.execute();
 
-        assertEquals(12, countPassed(equalOpportunity));
+        assertEquals(31, countPassed(equalOpportunity));
         assertEquals(5, countPassed(societyDiversity));
     }
 
     @Test
     void 양쪽_모두_정원_이상이면_반반으로_선발된다() {
-        // 정원이 홀수(17)라 반올림한 1명은 기회균등에 배정된다.
         List<Form> equalOpportunity = createForms(FormType.NATIONAL_BASIC_LIVING, 30);
         List<Form> societyDiversity = createForms(FormType.MULTICULTURAL, 30);
         givenSpecialForms(equalOpportunity, societyDiversity);
 
         selectSecondPassUseCase.execute();
 
-        assertEquals(9, countPassed(equalOpportunity));
-        assertEquals(8, countPassed(societyDiversity));
+        assertEquals(18, countPassed(equalOpportunity));
+        assertEquals(18, countPassed(societyDiversity));
     }
 
     @Test
@@ -94,17 +93,17 @@ class SelectSecondPassSocialIntegrationTest {
 
     @Test
     void 기회균등_탈락자도_순위가_높으면_사회다양성_정원으로_합격한다() {
-        // 2차 순위는 자기주도학습+인성 점수 합이 먼저다. 기회균등 9명 우선선발, 탈락 5명이 사회다양성 30명과 8자리를 놓고 경쟁
-        List<Form> equalOpportunity = createForms(FormType.NATIONAL_BASIC_LIVING, 14, 60.0);
+        // 2차 순위는 자기주도학습+인성 점수 합이 먼저다. 기회균등 18명 우선선발, 탈락 12명이 사회다양성 30명과 18자리를 놓고 경쟁
+        List<Form> equalOpportunity = createForms(FormType.NATIONAL_BASIC_LIVING, 30, 60.0);
         List<Form> societyDiversity = createForms(FormType.MULTICULTURAL, 30, 40.0);
         givenSpecialForms(equalOpportunity, societyDiversity);
 
         selectSecondPassUseCase.execute();
 
-        assertEquals(14, countPassed(equalOpportunity));
-        assertEquals(3, countPassed(societyDiversity));
-        // 사회다양성 탈락 27명은 일반전형으로 전환되지 않고 불합격 처리만 된다.
-        assertFailedWithoutTypeChange(societyDiversity.subList(3, 30), FormType.MULTICULTURAL);
+        assertEquals(30, countPassed(equalOpportunity));
+        assertEquals(6, countPassed(societyDiversity));
+        // 사회다양성 탈락 24명은 일반전형으로 전환되지 않고 불합격 처리만 된다.
+        assertFailedWithoutTypeChange(societyDiversity.subList(6, 30), FormType.MULTICULTURAL);
         assertEquals(0, countChangedToRegular(equalOpportunity) + countChangedToRegular(societyDiversity));
         assertTrue(equalOpportunity.stream().allMatch(form -> form.getType() == FormType.NATIONAL_BASIC_LIVING));
     }
@@ -117,67 +116,67 @@ class SelectSecondPassSocialIntegrationTest {
 
         selectSecondPassUseCase.execute();
 
-        assertEquals(9, countPassed(equalOpportunity));
-        assertEquals(8, countPassed(societyDiversity));
-        assertFailedWithoutTypeChange(equalOpportunity.subList(9, 30), FormType.NATIONAL_BASIC_LIVING);
-        assertFailedWithoutTypeChange(societyDiversity.subList(8, 30), FormType.MULTICULTURAL);
+        assertEquals(18, countPassed(equalOpportunity));
+        assertEquals(18, countPassed(societyDiversity));
+        assertFailedWithoutTypeChange(equalOpportunity.subList(18, 30), FormType.NATIONAL_BASIC_LIVING);
+        assertFailedWithoutTypeChange(societyDiversity.subList(18, 30), FormType.MULTICULTURAL);
     }
 
     @Test
     void 사회다양성이_미달이어도_기회균등_탈락자를_합쳐_사회통합_정원을_넘지_않는다() {
-        // 배정: 기회균등 12 / 사회다양성 5
+        // 배정: 기회균등 31 / 사회다양성 5
         List<Form> equalOpportunity = createForms(FormType.NATIONAL_BASIC_LIVING, 40, 60.0);
         List<Form> societyDiversity = createForms(FormType.MULTICULTURAL, 5, 40.0);
         givenSpecialForms(equalOpportunity, societyDiversity);
 
         selectSecondPassUseCase.execute();
 
-        assertEquals(17, countPassed(equalOpportunity) + countPassed(societyDiversity));
+        assertEquals(36, countPassed(equalOpportunity) + countPassed(societyDiversity));
     }
 
     @Test
     void 사회통합전형이_10명_미달이면_일반전형_정원은_미달_인원의_절반인_5명만_늘어난다() {
-        // 사회통합 1차 합격자 7명 -> 미달 10명, 일반전형 16 + 5 = 21명 (기존 방식이면 26명)
-        givenSpecialForms(createForms(FormType.NATIONAL_BASIC_LIVING, 4), createForms(FormType.MULTICULTURAL, 3));
-        List<Form> regular = givenRegularForms(50);
+        // 사회통합 1차 합격자 26명 -> 미달 10명, 일반전형 144 + 5 = 149명 (기존 방식이면 154명)
+        givenSpecialForms(createForms(FormType.NATIONAL_BASIC_LIVING, 13), createForms(FormType.MULTICULTURAL, 13));
+        List<Form> regular = givenRegularForms(200);
 
         selectSecondPassUseCase.execute();
 
-        assertEquals(21, countPassed(regular));
+        assertEquals(149, countPassed(regular));
     }
 
     @Test
     void 사회통합전형_미달_인원이_홀수면_절반을_버림한_인원만_이월된다() {
-        // 사회통합 1차 합격자 10명 -> 미달 7명, 일반전형 16 + 3 = 19명
-        givenSpecialForms(createForms(FormType.NATIONAL_BASIC_LIVING, 5), createForms(FormType.MULTICULTURAL, 5));
-        List<Form> regular = givenRegularForms(50);
+        // 사회통합 1차 합격자 29명 -> 미달 7명, 일반전형 144 + 3 = 147명
+        givenSpecialForms(createForms(FormType.NATIONAL_BASIC_LIVING, 15), createForms(FormType.MULTICULTURAL, 14));
+        List<Form> regular = givenRegularForms(200);
 
         selectSecondPassUseCase.execute();
 
-        assertEquals(19, countPassed(regular));
+        assertEquals(147, countPassed(regular));
     }
 
     @Test
     void 사회통합전형_미달이_없으면_일반전형_정원은_그대로다() {
         givenSpecialForms(createForms(FormType.NATIONAL_BASIC_LIVING, 30), createForms(FormType.MULTICULTURAL, 30));
-        List<Form> regular = givenRegularForms(50);
+        List<Form> regular = givenRegularForms(200);
 
         selectSecondPassUseCase.execute();
 
-        assertEquals(16, countPassed(regular));
+        assertEquals(144, countPassed(regular));
     }
 
     @Test
     void 사회통합전형이_미달이어도_사회통합_지원자는_모두_합격한다() {
-        List<Form> equalOpportunity = createForms(FormType.NATIONAL_BASIC_LIVING, 4);
-        List<Form> societyDiversity = createForms(FormType.MULTICULTURAL, 3);
+        List<Form> equalOpportunity = createForms(FormType.NATIONAL_BASIC_LIVING, 13);
+        List<Form> societyDiversity = createForms(FormType.MULTICULTURAL, 13);
         givenSpecialForms(equalOpportunity, societyDiversity);
-        givenRegularForms(50);
+        givenRegularForms(200);
 
         selectSecondPassUseCase.execute();
 
-        assertEquals(4, countPassed(equalOpportunity));
-        assertEquals(3, countPassed(societyDiversity));
+        assertEquals(13, countPassed(equalOpportunity));
+        assertEquals(13, countPassed(societyDiversity));
     }
 
     private List<Form> givenRegularForms(int size) {
