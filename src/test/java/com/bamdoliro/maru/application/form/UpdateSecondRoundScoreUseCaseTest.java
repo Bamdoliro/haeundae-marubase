@@ -24,6 +24,7 @@ import java.io.FileInputStream;
 import java.io.IOException;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -31,6 +32,16 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 @ExtendWith(DatabaseClearExtension.class)
 @SpringBootTest
 class UpdateSecondRoundScoreUseCaseTest {
+
+    /**
+     * 수험번호 -> 면접번호. 면접번호는 xlsx/2차전형점수.xlsx에 적힌 번호와 같아야 한다.
+     */
+    private static final Map<Long, String> INTERVIEW_NUMBERS = Map.of(
+            121001L, "111001",
+            121002L, "111002",
+            222001L, "212001",
+            222002L, "212002"
+    );
 
     @Autowired
     private UpdateSecondRoundScoreUseCase updateSecondRoundScoreUseCase;
@@ -58,14 +69,10 @@ class UpdateSecondRoundScoreUseCaseTest {
         List<Form> formList = FormFixture.generateBusanFormList(userList);
         formList.forEach(form -> {
             assignExaminationNumberService.execute(form);
-            form.assignInterviewNumber(String.valueOf(form.getExaminationNumber()));
             form.approve();
             calculateFormScoreService.execute(form);
-            if ("111001".equals(form.getInterviewNumber()) ||
-                    "111002".equals(form.getInterviewNumber()) ||
-                    "212001".equals(form.getInterviewNumber()) ||
-                    "212002".equals(form.getInterviewNumber())
-            ) {
+            if (INTERVIEW_NUMBERS.containsKey(form.getExaminationNumber())) {
+                form.assignInterviewNumber(INTERVIEW_NUMBERS.get(form.getExaminationNumber()));
                 formRepository.save(form);
             }
         });
