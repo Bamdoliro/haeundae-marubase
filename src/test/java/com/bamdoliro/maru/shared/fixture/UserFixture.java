@@ -18,6 +18,11 @@ import static com.bamdoliro.maru.shared.util.RandomUtil.randomPhoneNumber;
 
 public class UserFixture {
 
+    /**
+     * 선발 테스트에서 만드는 지원자 수. 모집 정원(FixedNumber)이 바뀌어도 전형별 지원자가 부족해지지 않도록 정원과 따로 둔다.
+     */
+    public static final int APPLICANT_COUNT = 360;
+
     public static User createUser() {
         return new User(randomPhoneNumber(), "김밤돌", "비밀번호", Authority.USER);
     }

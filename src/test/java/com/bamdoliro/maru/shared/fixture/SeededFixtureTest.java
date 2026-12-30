@@ -15,7 +15,7 @@ import java.util.stream.Collectors;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * SelectFirstPassUseCaseTest, ExportFirstRoundResultUseCaseTest가 쓰는 시드(20261109)로 만든 픽스처가
+ * SelectFirstPassUseCaseTest, SelectSecondPassUseCaseTest, ExportFirstRoundResultUseCaseTest가 쓰는 시드(20261109)로 만든 픽스처가
  * 우연한 중복이나 치우친 분포 없이 쓸 수 있는 데이터인지 확인한다.
  */
 class SeededFixtureTest {
@@ -31,7 +31,7 @@ class SeededFixtureTest {
     @Test
     void 시드로_만든_원서의_주민등록번호와_사용자_전화번호는_겹치지_않는다() {
         Random random = new Random(FIXTURE_SEED);
-        List<User> userList = UserFixture.generateUserList(FixedNumber.TOTAL * 2 + 2, random);
+        List<User> userList = UserFixture.generateUserList(UserFixture.APPLICANT_COUNT + 2, random);
         List<Form> formList = FormFixture.generateBusanFormList(userList, random);
 
         assertThat(formList).extracting(form -> form.getApplicant().getRegistrationNumber()).doesNotHaveDuplicates();
@@ -50,7 +50,7 @@ class SeededFixtureTest {
     }
 
     private List<Form> generate(Random random) {
-        List<User> userList = UserFixture.generateUserList(FixedNumber.TOTAL * 2, random);
+        List<User> userList = UserFixture.generateUserList(UserFixture.APPLICANT_COUNT, random);
         List<Form> formList = FormFixture.generateBusanFormList(userList.subList(0, userList.size() / 2), random);
         formList.addAll(FormFixture.generateOtherRegionFormList(userList.subList(userList.size() / 2, userList.size()), random));
         return formList;

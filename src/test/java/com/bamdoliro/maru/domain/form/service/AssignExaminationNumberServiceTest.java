@@ -7,6 +7,8 @@ import com.bamdoliro.maru.infrastructure.persistence.form.FormRepository;
 import com.bamdoliro.maru.shared.fixture.FormFixture;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.InOrder;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -36,13 +38,13 @@ class AssignExaminationNumberServiceTest {
     void 수험번호를_부여한다() {
         // given
         Form form = FormFixture.createForm(FormType.REGULAR);
-        given(formRepository.findAllExaminationNumber()).willReturn(List.of(111001L, 111002L, 111003L, 111004L, 111005L));
+        given(formRepository.findAllExaminationNumber()).willReturn(List.of(121001L, 121002L, 121003L, 121004L, 121005L));
 
         // when
         assignExaminationNumberService.execute(form);
 
         // then
-        assertEquals(111006L, form.getExaminationNumber());
+        assertEquals(121006L, form.getExaminationNumber());
         verify(formRepository).findAllExaminationNumber();
     }
 
@@ -56,8 +58,28 @@ class AssignExaminationNumberServiceTest {
         assignExaminationNumberService.execute(form);
 
         // then
-        assertEquals(213001L, form.getExaminationNumber());
+        assertEquals(223001L, form.getExaminationNumber());
         verify(formRepository).findAllExaminationNumber();
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "REGULAR, 121001",
+            "ONE_PARENT, 222001",
+            "MULTI_CHILDREN, 223001",
+            "SPECIAL_ADMISSION, 324001",
+            "NATIONAL_VETERANS_EDUCATION, 425001"
+    })
+    void 전형별_첫_수험번호를_부여한다(FormType type, Long expected) {
+        // given
+        Form form = FormFixture.createForm(type);
+        given(formRepository.findAllExaminationNumber()).willReturn(List.of());
+
+        // when
+        assignExaminationNumberService.execute(form);
+
+        // then
+        assertEquals(expected, form.getExaminationNumber());
     }
 
     @Test
@@ -79,33 +101,33 @@ class AssignExaminationNumberServiceTest {
     void 구간의_시작값과_끝값은_수험번호_계산에서_제외한다() {
         // given
         Form form = FormFixture.createForm(FormType.REGULAR);
-        given(formRepository.findAllExaminationNumber()).willReturn(List.of(111000L, 112000L, 112001L));
+        given(formRepository.findAllExaminationNumber()).willReturn(List.of(121000L, 122000L, 122001L));
 
         // when
         assignExaminationNumberService.execute(form);
 
         // then
-        assertEquals(111001L, form.getExaminationNumber());
+        assertEquals(121001L, form.getExaminationNumber());
     }
 
     @Test
     void 구간의_마지막_번호를_부여한다() {
         // given
         Form form = FormFixture.createForm(FormType.REGULAR);
-        given(formRepository.findAllExaminationNumber()).willReturn(List.of(111997L, 111998L));
+        given(formRepository.findAllExaminationNumber()).willReturn(List.of(121997L, 121998L));
 
         // when
         assignExaminationNumberService.execute(form);
 
         // then
-        assertEquals(111999L, form.getExaminationNumber());
+        assertEquals(121999L, form.getExaminationNumber());
     }
 
     @Test
     void 수험번호_구간이_꽉_차면_에러가_발생한다() {
         // given
         Form form = FormFixture.createForm(FormType.REGULAR);
-        given(formRepository.findAllExaminationNumber()).willReturn(List.of(111998L, 111999L));
+        given(formRepository.findAllExaminationNumber()).willReturn(List.of(121998L, 121999L));
 
         // when and then
         assertThrows(ExaminationNumberExhaustedException.class, () -> assignExaminationNumberService.execute(form));

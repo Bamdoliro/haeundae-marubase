@@ -61,7 +61,7 @@ class SelectFirstPassUseCaseTest {
     void setUp() {
         Random random = new Random(FIXTURE_SEED);
         List<User> userList = userRepository.saveAll(
-                UserFixture.generateUserList(FixedNumber.TOTAL * 2, random)
+                UserFixture.generateUserList(UserFixture.APPLICANT_COUNT, random)
         );
         List<Form> formList = FormFixture.generateBusanFormList(userList.subList(0, userList.size() / 2), random);
         formList.addAll(FormFixture.generateOtherRegionFormList(userList.subList(userList.size() / 2, userList.size()), random));

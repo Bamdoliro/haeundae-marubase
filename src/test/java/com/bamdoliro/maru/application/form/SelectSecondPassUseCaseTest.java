@@ -24,6 +24,7 @@ import org.springframework.test.context.ActiveProfiles;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
 import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -35,6 +36,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @ExtendWith(DatabaseClearExtension.class)
 @SpringBootTest
 public class SelectSecondPassUseCaseTest {
+
+    /**
+     * SelectFirstPassUseCaseTest와 같은 시드. 무작위 주민등록번호가 겹쳐 unique 제약에 걸리는 일을 막는다.
+     */
+    private static final long FIXTURE_SEED = 20261109L;
 
     @Autowired
     private SelectSecondPassUseCase selectSecondPassUseCase;
@@ -56,11 +62,12 @@ public class SelectSecondPassUseCaseTest {
 
     @BeforeEach
     void setUp() {
+        Random random = new Random(FIXTURE_SEED);
         List<User> userList = userRepository.saveAll(
-                UserFixture.generateUserList(FixedNumber.TOTAL * 2)
+                UserFixture.generateUserList(UserFixture.APPLICANT_COUNT, random)
         );
-        List<Form> formList = FormFixture.generateBusanFormList(userList.subList(0, userList.size() / 2));
-        formList.addAll(FormFixture.generateOtherRegionFormList(userList.subList(userList.size() / 2, userList.size())));
+        List<Form> formList = FormFixture.generateBusanFormList(userList.subList(0, userList.size() / 2), random);
+        formList.addAll(FormFixture.generateOtherRegionFormList(userList.subList(userList.size() / 2, userList.size()), random));
         formList.forEach(form -> {
             assignExaminationNumberService.execute(form);
             form.assignInterviewNumber(String.valueOf(form.getExaminationNumber()));
